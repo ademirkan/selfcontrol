@@ -67,6 +67,20 @@ int main(int argc, char* argv[]) {
         // depite the EUID being 0 as expected - not sure why that is
         setuid(0);
 
+        // This fork has no way to end a block early. The helper only exists to rescue a block that is
+        // past its end time but failed to clear (e.g. stuck firewall rules or DNS), so refuse while
+        // the block is still supposed to be running.
+        NSDate* activeBlockEndDate = nil;
+        if ([SCBlockUtilities modernBlockIsRunning]) {
+            activeBlockEndDate = [[SCSettings sharedSettings] valueForKey: @"BlockEndDate"];
+        } else if ([SCBlockUtilities legacyBlockIsRunning]) {
+            activeBlockEndDate = [SCMigrationUtilities legacyBlockEndDate];
+        }
+        if ([activeBlockEndDate isKindOfClass: [NSDate class]] && [activeBlockEndDate timeIntervalSinceNow] > 0) {
+            NSLog(@"ERROR: Refusing to clear a block that hasn't ended yet (ends %@)", activeBlockEndDate);
+            exit(EX_NOPERM);
+        }
+
 		/* FIRST TASK: print debug info */
 
 		// print SC version:

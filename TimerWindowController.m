@@ -319,6 +319,12 @@
 }
 
 - (IBAction)killBlock:(id)sender {
+    // only for blocks that are past their end time but stuck; the helper enforces this too
+    if ([SCBlockUtilities modernBlockIsRunning] && ![SCBlockUtilities currentBlockIsExpired]) {
+        [SCUIUtilities presentError: [SCErr errorWithCode: 405]];
+        return;
+    }
+
 	AuthorizationRef authorizationRef;
 	char* helperToolPath = [self selfControlKillerHelperToolPathUTF8String];
 	NSUInteger helperToolPathSize = strlen(helperToolPath);

@@ -20,10 +20,6 @@ target "SelfControl" do
     end
 end
 
-target "SelfControl Killer" do
-    use_frameworks! :linkage => :static
-end
-
 # Sentry was removed: crash reporting is disabled in this fork, and Sentry 7.x no longer
 # compiles with current Xcode. These targets have no pods but stay listed so CocoaPods
 # keeps managing their build settings. SCSentry compiles to no-ops without the pod.
